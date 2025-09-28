@@ -1,0 +1,90 @@
+/* Base styles */
+:root {
+  --bg: #0f172a;
+  --panel: #111827;
+  --muted: #94a3b8;
+  --text: #e5e7eb;
+  --primary: #4f46e5;
+  --primary-600: #4338ca;
+  --accent: #22c55e;
+  --danger: #ef4444;
+  --warning: #f59e0b;
+  --border: #1f2937;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, "Helvetica Neue", Arial, "Noto Sans", "Apple Color Emoji", "Segoe UI Emoji"; }
+
+.container { width: 100%; max-width: 1100px; margin: 0 auto; padding: 0 16px; }
+
+/* Navbar */
+.navbar { position: sticky; top: 0; background: rgba(17,24,39,0.8); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); z-index: 50; }
+.nav-inner { display: flex; align-items: center; gap: 12px; padding: 12px 0; }
+.brand { font-weight: 800; color: var(--text); text-decoration: none; letter-spacing: 0.4px; }
+.nav-links { display: flex; align-items: center; gap: 12px; flex: 1; }
+.nav-links a { color: var(--muted); text-decoration: none; padding: 8px 10px; border-radius: 8px; }
+.nav-links a:hover { color: var(--text); background: rgba(255,255,255,0.04); }
+.spacer { flex: 1; }
+.hamburger { display: none; background: transparent; color: var(--text); border: 1px solid var(--border); padding: 6px 10px; border-radius: 8px; }
+.hidden { display: none !important; }
+
+/* Hero */
+.hero { padding: 40px 0; text-align: center; }
+.hero h1 { margin: 0 0 12px; font-size: 28px; }
+.hero p { margin: 0 auto 20px; max-width: 700px; color: var(--muted); }
+.cta { display: flex; gap: 12px; justify-content: center; }
+
+/* Buttons */
+.btn { background: var(--primary); color: white; border: none; padding: 10px 16px; border-radius: 10px; cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.btn:hover { background: var(--primary-600); }
+.btn-secondary { background: #334155; }
+.btn-secondary:hover { background: #1f2937; }
+.btn-outline { background: transparent; border: 1px solid var(--border); color: var(--text); }
+.btn-danger { background: var(--danger); }
+.btn-warning { background: var(--warning); color: #0b0b0b; }
+
+/* Cards/Sections */
+.panel { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; }
+.features { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; padding: 24px 0 40px; }
+.feature { background: var(--panel); border: 1px solid var(--border); padding: 16px; border-radius: 12px; text-align: left; }
+
+/* Forms */
+form { display: grid; gap: 12px; }
+.field { display: grid; gap: 6px; }
+label { color: var(--muted); font-size: 14px; }
+input[type="text"], input[type="password"], textarea, select { background: #0b1220; color: var(--text); border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; }
+textarea { min-height: 100px; resize: vertical; }
+.row { display: flex; gap: 10px; align-items: center; }
+.row.wrap { flex-wrap: wrap; }
+
+/* Quiz list */
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 16px; display: grid; gap: 8px; }
+.muted { color: var(--muted); font-size: 14px; }
+
+/* Footer */
+.footer { border-top: 1px solid var(--border); padding: 20px 0; color: var(--muted); margin-top: 40px; }
+
+/* Question builder */
+.question { border: 1px dashed var(--border); border-radius: 10px; padding: 12px; display: grid; gap: 10px; }
+.option { display: grid; grid-template-columns: 1fr auto auto; gap: 8px; align-items: center; }
+.option input[type="text"] { width: 100%; }
+.option .correct { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+
+/* Quiz taking */
+.progress { height: 8px; background: #0b1220; border: 1px solid var(--border); border-radius: 999px; overflow: hidden; }
+.progress > span { display: block; height: 100%; background: var(--accent); width: 0%; transition: width 200ms ease; }
+
+/* Responsive */
+@media (max-width: 900px) {
+  .features, .grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 640px) {
+  .features, .grid { grid-template-columns: 1fr; }
+  .nav-links { display: none; position: absolute; right: 16px; top: 52px; background: var(--panel); padding: 10px; border-radius: 10px; border: 1px solid var(--border); flex-direction: column; width: calc(100% - 32px); }
+  .nav-links.open { display: flex; }
+  .hamburger { display: inline-block; }
+  .cta { flex-direction: column; }
+}
+
+

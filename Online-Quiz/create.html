@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Quiz - QuizMaker</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html">QuizMaker</a>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="list.html">Browse Quizzes</a>
+                <a href="create.html" data-require-auth>Create Quiz</a>
+                <span class="spacer"></span>
+                <a href="login.html" id="loginLink">Login</a>
+                <a href="register.html" id="registerLink">Register</a>
+                <button id="logoutBtn" class="btn btn-outline hidden">Logout</button>
+            </nav>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">☰</button>
+        </div>
+    </header>
+
+    <main class="container" style="padding:24px 0;">
+        <div class="panel">
+            <h2>Create a new quiz</h2>
+            <form id="quizForm">
+                <div class="field">
+                    <label for="title">Quiz Title</label>
+                    <input id="title" type="text" required placeholder="e.g., JavaScript Basics">
+                </div>
+                <div class="field">
+                    <label for="description">Description</label>
+                    <textarea id="description" placeholder="Optional short description"></textarea>
+                </div>
+                <div id="questions"></div>
+                <div class="row wrap">
+                    <button class="btn" type="button" id="addQuestionBtn">Add Question</button>
+                    <button class="btn btn-secondary" type="submit">Save Quiz</button>
+                </div>
+            </form>
+        </div>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        const user = requireAuthOrRedirect();
+        setupNavbar();
+        wireHamburger();
+
+        const questionsEl = document.getElementById('questions');
+        const addQuestionBtn = document.getElementById('addQuestionBtn');
+
+        const state = { questions: [] };
+
+        function render() {
+            questionsEl.innerHTML = '';
+            state.questions.forEach((q, qi) => {
+                const qEl = document.createElement('div');
+                qEl.className = 'question';
+                qEl.innerHTML = `
+                    <div class="row wrap" style="justify-content:space-between;align-items:center;">
+                        <strong>Question ${qi + 1}</strong>
+                        <div class="row">
+                            <button class="btn btn-outline" data-action="addOpt" data-qi="${qi}">Add Option</button>
+                            <button class="btn btn-danger" data-action="delQ" data-qi="${qi}">Delete</button>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Prompt</label>
+                        <input type="text" value="${q.prompt}" data-action="prompt" data-qi="${qi}" placeholder="Type the question text">
+                    </div>
+                    <div class="field">
+                        <label>Options (select the correct one)</label>
+                        <div class="opts"></div>
+                    </div>
+                `;
+                const optsEl = qEl.querySelector('.opts');
+                q.options.forEach((opt, oi) => {
+                    const o = document.createElement('div');
+                    o.className = 'option';
+                    o.innerHTML = `
+                        <input type="text" value="${opt.text}" data-action="optText" data-qi="${qi}" data-oi="${oi}" placeholder="Option text">
+                        <label class="correct"><input type="radio" name="correct_${qi}" ${q.correctIndex === oi ? 'checked' : ''} data-action="setCorrect" data-qi="${qi}" data-oi="${oi}"> Correct</label>
+                        <button class="btn btn-outline" data-action="delOpt" data-qi="${qi}" data-oi="${oi}">Remove</button>
+                    `;
+                    optsEl.appendChild(o);
+                });
+                questionsEl.appendChild(qEl);
+            });
+        }
+
+        function addQuestion() {
+            state.questions.push({ prompt: '', options: [ { text: '' }, { text: '' } ], correctIndex: 0 });
+            render();
+        }
+
+        addQuestionBtn.addEventListener('click', addQuestion);
+        questionsEl.addEventListener('click', (e) => {
+            const target = e.target.closest('button');
+            if (!target) return;
+            const action = target.dataset.action;
+            const qi = Number(target.dataset.qi);
+            const oi = Number(target.dataset.oi);
+            if (action === 'addOpt') {
+                state.questions[qi].options.push({ text: '' });
+            } else if (action === 'delOpt') {
+                state.questions[qi].options.splice(oi,1);
+                if (state.questions[qi].correctIndex >= state.questions[qi].options.length) {
+                    state.questions[qi].correctIndex = 0;
+                }
+            } else if (action === 'delQ') {
+                state.questions.splice(qi,1);
+            }
+            render();
+        });
+
+        questionsEl.addEventListener('input', (e) => {
+            const t = e.target;
+            const action = t.dataset.action;
+            const qi = Number(t.dataset.qi);
+            const oi = Number(t.dataset.oi);
+            if (action === 'prompt') {
+                state.questions[qi].prompt = t.value;
+            } else if (action === 'optText') {
+                state.questions[qi].options[oi].text = t.value;
+            }
+        });
+
+        questionsEl.addEventListener('change', (e) => {
+            const t = e.target;
+            if (t.dataset.action === 'setCorrect') {
+                const qi = Number(t.dataset.qi);
+                const oi = Number(t.dataset.oi);
+                state.questions[qi].correctIndex = oi;
+            }
+        });
+
+        document.getElementById('quizForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const title = document.getElementById('title').value.trim();
+            const description = document.getElementById('description').value.trim();
+            if (!title) { alert('Title is required'); return; }
+            if (state.questions.length === 0) { alert('Add at least one question'); return; }
+            for (const q of state.questions) {
+                if (!q.prompt.trim()) { alert('Each question needs a prompt'); return; }
+                if (q.options.length < 2) { alert('Each question needs at least two options'); return; }
+                if (q.options.some(o => !o.text.trim())) { alert('All option texts are required'); return; }
+            }
+            const quiz = {
+                id: generateId('quiz'),
+                ownerId: user.id,
+                title,
+                description,
+                createdAt: Date.now(),
+                questions: state.questions
+            };
+            saveQuiz(quiz);
+            window.location.href = 'list.html';
+        });
+
+        // Start with one question by default
+        addQuestion();
+    </script>
+</body>
+</html>
+
+

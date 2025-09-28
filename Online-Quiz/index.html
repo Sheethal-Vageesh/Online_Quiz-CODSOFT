@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Quiz Maker</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html">QuizMaker</a>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="list.html">Browse Quizzes</a>
+                <a href="create.html" data-require-auth>Create Quiz</a>
+                <span class="spacer"></span>
+                <a href="login.html" id="loginLink">Login</a>
+                <a href="register.html" id="registerLink">Register</a>
+                <button id="logoutBtn" class="btn btn-outline hidden">Logout</button>
+            </nav>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">☰</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <section class="hero">
+            <h1>Create, share, and take quizzes instantly</h1>
+            <p>Build your own quizzes with multiple-choice questions, then challenge friends and classmates. No installs required.</p>
+            <div class="cta">
+                <a class="btn" href="create.html" data-require-auth>Create a Quiz</a>
+                <a class="btn btn-secondary" href="list.html">Take a Quiz</a>
+            </div>
+        </section>
+
+        <section class="features">
+            <div class="feature">
+                <h3>Easy Creation</h3>
+                <p>Add questions and options with a clean, dynamic form.</p>
+            </div>
+            <div class="feature">
+                <h3>Instant Results</h3>
+                <p>Get immediate feedback and review correct answers.</p>
+            </div>
+            <div class="feature">
+                <h3>Anywhere</h3>
+                <p>Fully responsive. Works great on phones, tablets, and desktops.</p>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <p>© <span id="year"></span> QuizMaker. All rights reserved.</p>
+        </div>
+    </footer>
+
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+        document.getElementById('year').textContent = new Date().getFullYear();
+        setupNavbar();
+        wireHamburger();
+    </script>
+</body>
+</html>
+
+

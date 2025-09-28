@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Take Quiz - QuizMaker</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html">QuizMaker</a>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="list.html">Browse Quizzes</a>
+                <a href="create.html" data-require-auth>Create Quiz</a>
+                <span class="spacer"></span>
+                <a href="login.html" id="loginLink">Login</a>
+                <a href="register.html" id="registerLink">Register</a>
+                <button id="logoutBtn" class="btn btn-outline hidden">Logout</button>
+            </nav>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">☰</button>
+        </div>
+    </header>
+
+    <main class="container" style="padding:24px 0;">
+        <div id="content" class="panel"></div>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        setupNavbar();
+        wireHamburger();
+        const params = new URLSearchParams(location.search);
+        const quizId = params.get('quizId');
+        const quiz = getQuizById(quizId);
+        const content = document.getElementById('content');
+        if (!quiz) {
+            content.innerHTML = '<p>Quiz not found.</p>';
+        } else {
+            let index = 0;
+            const answers = [];
+            renderStep();
+
+            function renderStep() {
+                const total = quiz.questions.length;
+                if (index >= total) { return showResults(); }
+                const q = quiz.questions[index];
+                const progressPct = Math.round((index) / total * 100);
+                content.innerHTML = `
+                    <div class="row wrap" style="justify-content:space-between;align-items:center;">
+                        <h2 style="margin:0">${escapeHTML(quiz.title)}</h2>
+                        <div class="muted">Question ${index + 1} of ${total}</div>
+                    </div>
+                    <div class="progress" aria-hidden="true"><span style="width:${progressPct}%"></span></div>
+                    <div class="panel" style="margin-top:12px;">
+                        <strong>${escapeHTML(q.prompt)}</strong>
+                        <form id="qForm" style="margin-top:12px;">
+                            ${q.options.map((opt, oi) => `
+                                <label class="row" style="gap:8px">
+                                    <input type="radio" name="opt" value="${oi}" required>
+                                    <span>${escapeHTML(opt.text)}</span>
+                                </label>
+                            `).join('')}
+                            <div class="row wrap" style="margin-top:12px;">
+                                ${index > 0 ? '<button type="button" class="btn btn-outline" id="prevBtn">Back</button>' : ''}
+                                <button class="btn" type="submit">${index === total - 1 ? 'Finish' : 'Next'}</button>
+                            </div>
+                        </form>
+                    </div>
+                `;
+                const form = document.getElementById('qForm');
+                form.addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    const choice = Number(new FormData(form).get('opt'));
+                    answers[index] = choice;
+                    index += 1;
+                    renderStep();
+                });
+                const prevBtn = document.getElementById('prevBtn');
+                if (prevBtn) prevBtn.addEventListener('click', () => { index = Math.max(0, index - 1); renderStep(); });
+            }
+
+            function showResults() {
+                let correct = 0;
+                quiz.questions.forEach((q, i) => { if (answers[i] === q.correctIndex) correct += 1; });
+                const scorePct = Math.round(correct / quiz.questions.length * 100);
+                const attempt = {
+                    id: generateId('attempt'),
+                    quizId: quiz.id,
+                    userId: getCurrentUser()?.id || null,
+                    answers,
+                    createdAt: Date.now(),
+                    score: correct
+                };
+                recordAttempt(attempt);
+                const resultUrl = `results.html?quizId=${encodeURIComponent(quiz.id)}&attemptId=${encodeURIComponent(attempt.id)}`;
+                window.location.href = resultUrl;
+            }
+        }
+    </script>
+</body>
+</html>
+
+

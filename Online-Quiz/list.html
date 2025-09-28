@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Browse Quizzes - QuizMaker</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html">QuizMaker</a>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="list.html">Browse Quizzes</a>
+                <a href="create.html" data-require-auth>Create Quiz</a>
+                <span class="spacer"></span>
+                <a href="login.html" id="loginLink">Login</a>
+                <a href="register.html" id="registerLink">Register</a>
+                <button id="logoutBtn" class="btn btn-outline hidden">Logout</button>
+            </nav>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">☰</button>
+        </div>
+    </header>
+
+    <main class="container" style="padding:24px 0;">
+        <div class="row wrap" style="justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <h2 style="margin:0">Available Quizzes</h2>
+            <a class="btn" href="create.html" data-require-auth>Create Quiz</a>
+        </div>
+        <div id="list" class="grid"></div>
+        <div id="empty" class="panel" style="display:none;">No quizzes yet. Be the first to <a href="create.html">create one</a>!</div>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        setupNavbar();
+        wireHamburger();
+        const listEl = document.getElementById('list');
+        const emptyEl = document.getElementById('empty');
+        const users = readJSON(STORAGE_KEYS.users, []);
+        const quizzes = getAllQuizzes().sort((a,b) => b.createdAt - a.createdAt);
+        if (quizzes.length === 0) {
+            emptyEl.style.display = 'block';
+        }
+        quizzes.forEach(q => {
+            const owner = users.find(u => u.id === q.ownerId);
+            const card = document.createElement('div');
+            card.className = 'card';
+            const created = new Date(q.createdAt).toLocaleString();
+            const subtitle = owner ? `By ${owner.username} · ${created}` : created;
+            const attempts = getAttemptsByQuizId(q.id);
+            card.innerHTML = `
+                <h3 style="margin:0 0 6px">${q.title}</h3>
+                <div class="muted">${subtitle}</div>
+                ${q.description ? `<div>${q.description}</div>` : ''}
+                <div class="muted">Questions: ${q.questions.length} · Attempts: ${attempts.length}</div>
+                <div class="row wrap">
+                    <a class="btn" href="take.html?quizId=${encodeURIComponent(q.id)}">Take Quiz</a>
+                </div>
+            `;
+            listEl.appendChild(card);
+        });
+    </script>
+</body>
+</html>
+
+

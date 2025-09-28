@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results - QuizMaker</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html">QuizMaker</a>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="list.html">Browse Quizzes</a>
+                <a href="create.html" data-require-auth>Create Quiz</a>
+                <span class="spacer"></span>
+                <a href="login.html" id="loginLink">Login</a>
+                <a href="register.html" id="registerLink">Register</a>
+                <button id="logoutBtn" class="btn btn-outline hidden">Logout</button>
+            </nav>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">☰</button>
+        </div>
+    </header>
+
+    <main class="container" style="padding:24px 0;">
+        <div id="content" class="panel"></div>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+    <script>
+        setupNavbar();
+        wireHamburger();
+        const params = new URLSearchParams(location.search);
+        const quizId = params.get('quizId');
+        const attemptId = params.get('attemptId');
+        const quiz = getQuizById(quizId);
+        const attempts = readJSON(STORAGE_KEYS.attempts, []);
+        const attempt = attempts.find(a => a.id === attemptId);
+        const content = document.getElementById('content');
+        if (!quiz || !attempt) {
+            content.innerHTML = '<p>Results not found.</p>';
+        } else {
+            const total = quiz.questions.length;
+            const correct = attempt.score;
+            const scorePct = Math.round(correct / total * 100);
+            content.innerHTML = `
+                <div class="row wrap" style="justify-content:space-between;align-items:center;">
+                    <h2 style="margin:0">${escapeHTML(quiz.title)} - Results</h2>
+                    <div class="muted">Score: <strong>${correct}/${total}</strong> (${scorePct}%)</div>
+                </div>
+                <div class="panel" style="margin-top:12px; display:grid; gap:12px;">
+                    ${quiz.questions.map((q, i) => {
+                        const userChoice = attempt.answers[i];
+                        const isCorrect = userChoice === q.correctIndex;
+                        const cls = isCorrect ? 'border:1px solid #134e4a;background:#052e2b' : 'border:1px solid #4c1d1d;background:#2a0a0a';
+                        return `
+                        <div class="panel" style="${cls}">
+                            <div><strong>Q${i+1}.</strong> ${escapeHTML(q.prompt)}</div>
+                            <div class="muted">Your answer: ${userChoice != null ? escapeHTML(q.options[userChoice]?.text ?? 'No answer') : 'No answer'} ${isCorrect ? '✅' : '❌'}</div>
+                            ${!isCorrect ? `<div>Correct answer: <strong>${escapeHTML(q.options[q.correctIndex].text)}</strong></div>` : ''}
+                        </div>`;
+                    }).join('')}
+                </div>
+                <div class="row wrap" style="margin-top:12px;">
+                    <a class="btn" href="list.html">Back to quizzes</a>
+                    <a class="btn btn-secondary" href="take.html?quizId=${encodeURIComponent(quiz.id)}">Retake quiz</a>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
+
+

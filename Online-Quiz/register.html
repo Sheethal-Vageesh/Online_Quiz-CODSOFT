@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - QuizMaker</title>
+    <link rel="stylesheet" href="assets/css/styles.css">
+    <meta name="robots" content="noindex">
+    <style>main{padding:24px 0}</style>
+</head>
+<body>
+    <header class="navbar">
+        <div class="container nav-inner">
+            <a class="brand" href="index.html">QuizMaker</a>
+            <nav class="nav-links" id="navLinks">
+                <a href="index.html">Home</a>
+                <a href="list.html">Browse Quizzes</a>
+                <a href="create.html" data-require-auth>Create Quiz</a>
+                <span class="spacer"></span>
+                <a href="login.html" id="loginLink">Login</a>
+                <a href="register.html" id="registerLink">Register</a>
+                <button id="logoutBtn" class="btn btn-outline hidden">Logout</button>
+            </nav>
+            <button class="hamburger" id="hamburger" aria-label="Toggle navigation">☰</button>
+        </div>
+    </header>
+
+    <main class="container">
+        <div class="panel" style="max-width:520px;margin:0 auto;">
+            <h2>Create your account</h2>
+            <p class="muted">Register to build and manage quizzes.</p>
+            <form id="registerForm">
+                <div class="field">
+                    <label for="username">Username</label>
+                    <input id="username" type="text" required placeholder="Choose a username" autocomplete="username">
+                </div>
+                <div class="field">
+                    <label for="password">Password</label>
+                    <input id="password" type="password" required minlength="4" placeholder="Create a password" autocomplete="new-password">
+                </div>
+                <div class="row wrap">
+                    <button class="btn" type="submit">Register</button>
+                    <a class="btn btn-secondary" href="login.html">I have an account</a>
+                </div>
+                <div id="msg" class="muted"></div>
+            </form>
+        </div>
+    </main>
+
+    <script src="assets/js/app.js"></script>
+    <script src="assets/js/auth.js"></script>
+    <script>
+        setupNavbar();
+        wireHamburger();
+        const form = document.getElementById('registerForm');
+        const msg = document.getElementById('msg');
+        form.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim();
+            const password = document.getElementById('password').value;
+            const res = Auth.registerUser({ username, password });
+            if (!res.ok) {
+                msg.textContent = res.message;
+                msg.style.color = '#fca5a5';
+                return;
+            }
+            window.location.href = 'index.html';
+        });
+    </script>
+</body>
+</html>
+
+
